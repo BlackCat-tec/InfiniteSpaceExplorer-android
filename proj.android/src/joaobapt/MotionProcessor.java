@@ -18,7 +18,7 @@ import android.os.*;
 import org.cocos2dx.cpp.AppActivity;
 import java.nio.ByteBuffer;
 
-class MotionProcessor implements SensorEventListener
+public class MotionProcessor implements SensorEventListener
 {
     final float quatK = 0.2f;
     
@@ -36,7 +36,7 @@ class MotionProcessor implements SensorEventListener
 	native static ByteBuffer manualSensorFusionBufferCreate(boolean hasGyroscope);
 	native static void manualSensorFusionFeedAccelerometerData(float[] accData, ByteBuffer buffer);
 	native static void manualSensorFusionFeedMagnetometerData(float[] magData, ByteBuffer buffer);
-	native static void manualSensorFusionFeedGyroscopeData(float[] gyroData, ByteBuffer buffer);
+	native static void manualSensorFusionFeedGyroscopeData(float[] gyroData, long timestamp, ByteBuffer buffer);
 	native static float[] manualSensorFusionResolve(ByteBuffer buffer);
 	native static void manualSensorFusionBufferFree(ByteBuffer buffer);
 
@@ -132,7 +132,7 @@ class MotionProcessor implements SensorEventListener
 					break;
  
 				case Sensor.TYPE_GYROSCOPE:
-					manualSensorFusionFeedGyroscopeData(event.values, manualSensorFusionBuffer);
+					manualSensorFusionFeedGyroscopeData(event.values, event.timestamp, manualSensorFusionBuffer);
 					break;
  
 				case Sensor.TYPE_MAGNETIC_FIELD:

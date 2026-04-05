@@ -195,176 +195,49 @@ void FacebookManager::graphRequest(std::string path, const std::unordered_map<st
 
 #elif CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
 
-#include <jni.h>
-#include <string>
-#include "platform/android/jni/JniHelper.h"
-
-static jclass FacebookManagerClass, AccessTokenClass, AppActivity, Profile, BundleClass;
-static jmethodID AppActivity_getFacebookManager;
-static jmethodID FacebookManager_requestReadPermissions, FacebookManager_requestPublishPermissions;
-static jmethodID FacebookManager_logOut, FacebookManager_hasPermission, FacebookManager_graphRequest;
-static jmethodID AccessToken_getCurrentAccessToken, AccessToken_getUserId;
-static jmethodID Profile_getCurrentProfile, Profile_getName;
-static jmethodID Bundle_ctor, Bundle_putString;
-
 void FacebookManager::initialize()
 {
-    JNIEnv *env = JniHelper::getEnv();
-    
-    AppActivity = (jclass)env->NewGlobalRef(env->FindClass("org/cocos2dx/cpp/AppActivity"));
-    AppActivity_getFacebookManager = env->GetStaticMethodID(AppActivity, "getFacebookManager", "()Ljoaobapt/FacebookManager;");
-    
-    FacebookManagerClass = (jclass)env->NewGlobalRef(env->FindClass("joaobapt/FacebookManager"));
-    FacebookManager_requestReadPermissions = env->GetMethodID(FacebookManagerClass, "requestReadPermissions", "(Ljava/nio/ByteBuffer;Z)V");
-    FacebookManager_requestPublishPermissions = env->GetMethodID(FacebookManagerClass, "requestPublishPermissions", "(Ljava/nio/ByteBuffer;Z)V");
-    FacebookManager_logOut = env->GetMethodID(FacebookManagerClass, "logOut", "()V");
-    FacebookManager_hasPermission = env->GetMethodID(FacebookManagerClass, "hasPermission", "(Ljava/lang/String;)Z");
-    FacebookManager_graphRequest = env->GetMethodID(FacebookManagerClass, "graphRequest", "(Ljava/lang/String;Landroid/os/Bundle;JLjava/nio/ByteBuffer;)V");
-    
-    AccessTokenClass = (jclass)env->NewGlobalRef(env->FindClass("com/facebook/AccessToken"));
-    AccessToken_getCurrentAccessToken = env->GetStaticMethodID(AccessTokenClass, "getCurrentAccessToken", "()Lcom/facebook/AccessToken;");
-    AccessToken_getUserId = env->GetMethodID(AccessTokenClass, "getUserId", "()Ljava/lang/String;");
-    
-    Profile = (jclass)env->NewGlobalRef(env->FindClass("com/facebook/Profile"));
-    Profile_getCurrentProfile = env->GetStaticMethodID(Profile, "getCurrentProfile", "()Lcom/facebook/Profile;");
-    Profile_getName = env->GetMethodID(Profile, "getName", "()Ljava/lang/String;");
-    
-    BundleClass = (jclass)env->NewGlobalRef(env->FindClass("android/os/Bundle"));
-    Bundle_ctor = env->GetMethodID(BundleClass, "<init>", "()V");
-    Bundle_putString = env->GetMethodID(BundleClass, "putString", "(Ljava/lang/String;Ljava/lang/String;)V");
-    
-    JniMethodInfo getAppId;
-    if (!JniHelper::getStaticMethodInfo(getAppId, "com/facebook/FacebookSdk", "getApplicationId", "()Ljava/lang/String;")) return;
-    
-    jstring appIDStr = (jstring)getAppId.env->CallStaticObjectMethod(getAppId.classID, getAppId.methodID);
-    appID = JniHelper::jstring2string(appIDStr);
-    
-    getAppId.env->DeleteLocalRef(appIDStr);
+    appID = "";
 }
 
 bool FacebookManager::isAccessTokenValid()
 {
-    JNIEnv *env = JniHelper::getEnv();
-    
-    jobject profile = env->CallStaticObjectMethod(AccessTokenClass, AccessToken_getCurrentAccessToken);
-    bool result = profile != nullptr;
-    
-    if (result) env->DeleteLocalRef(profile);
-    
-    return result;
+    return false;
 }
 
 std::string FacebookManager::getUserID()
 {
-    JNIEnv *env = JniHelper::getEnv();
-    
-    jobject profile = env->CallStaticObjectMethod(AccessTokenClass, AccessToken_getCurrentAccessToken);
-    if (profile == nullptr) return "";
-
-    jstring id = (jstring)env->CallObjectMethod(profile, AccessToken_getUserId);
-    std::string result = JniHelper::jstring2string(id);
-    
-    env->DeleteLocalRef(id);
-    env->DeleteLocalRef(profile);
-    
-    return result;
+    return "";
 }
                              
 std::string FacebookManager::getUserName()
 {
-    JNIEnv *env = JniHelper::getEnv();
-        
-    jobject profile = env->CallStaticObjectMethod(Profile, Profile_getCurrentProfile);
-    if (profile == nullptr) return "";
-        
-    jstring name = (jstring)env->CallObjectMethod(profile, Profile_getName);
-    std::string result = JniHelper::jstring2string(name);
-    
-    env->DeleteLocalRef(name);
-    env->DeleteLocalRef(profile);
-        
-    return result;
+    return "";
 }
 
-void FacebookManager::requestReadPermissions(std::function<void(FacebookManager::PermissionState, std::string)> callback, bool rerequest)
+void FacebookManager::requestReadPermissions(std::function<void(FacebookManager::PermissionState, std::string)> callback, bool)
 {
-    JNIEnv *env = JniHelper::getEnv();
-    jobject obj = env->NewDirectByteBuffer((void*)(new std::function<void(FacebookManager::PermissionState, std::string)>(callback)),
-                                           sizeof(std::function<void(FacebookManager::PermissionState, std::string)>));
-    
-    jobject manager = env->CallStaticObjectMethod(AppActivity, AppActivity_getFacebookManager);
-    env->CallVoidMethod(manager, FacebookManager_requestReadPermissions, obj, rerequest);
-    
-    env->DeleteLocalRef(manager);
-    env->DeleteLocalRef(obj);
+    callback(PermissionState::ERROR, "Facebook integration is unavailable in this Android build.");
 }
 
-void FacebookManager::requestPublishPermissions(std::function<void(FacebookManager::PermissionState, std::string)> callback, bool rerequest)
+void FacebookManager::requestPublishPermissions(std::function<void(FacebookManager::PermissionState, std::string)> callback, bool)
 {
-    JNIEnv *env = JniHelper::getEnv();
-    jobject obj = env->NewDirectByteBuffer((void*)(new std::function<void(FacebookManager::PermissionState, std::string)>(callback)),
-                                           sizeof(std::function<void(FacebookManager::PermissionState, std::string)>));
-    
-    jobject manager = env->CallStaticObjectMethod(AppActivity, AppActivity_getFacebookManager);
-    env->CallVoidMethod(manager, FacebookManager_requestPublishPermissions, obj, rerequest);
-    
-    env->DeleteLocalRef(manager);
-    env->DeleteLocalRef(obj);
+    callback(PermissionState::ERROR, "Facebook integration is unavailable in this Android build.");
 }
 
 void FacebookManager::logOut()
 {
-    JNIEnv *env = JniHelper::getEnv();
-    
-    jobject manager = env->CallStaticObjectMethod(AppActivity, AppActivity_getFacebookManager);
-    env->CallVoidMethod(manager, FacebookManager_logOut);
-    
-    env->DeleteLocalRef(manager);
 }
 
-bool FacebookManager::hasPermission(std::string permission)
+bool FacebookManager::hasPermission(std::string)
 {
-    JNIEnv *env = JniHelper::getEnv();
-    
-    jstring str = env->NewStringUTF(permission.c_str());
-    
-    jobject manager = env->CallStaticObjectMethod(AppActivity, AppActivity_getFacebookManager);
-    jboolean result = env->CallBooleanMethod(manager, FacebookManager_hasPermission, str);
-    
-    env->DeleteLocalRef(str);
-    env->DeleteLocalRef(manager);
-    
-    return result;
+    return false;
 }
 
-void FacebookManager::graphRequest(std::string path, const std::unordered_map<std::string, std::string> &parameters,
-                                   HTTPMethod method, std::function<void(Value&&, std::string)> callback)
+void FacebookManager::graphRequest(std::string, const std::unordered_map<std::string, std::string> &,
+                                   HTTPMethod, std::function<void(Value&&, std::string)> callback)
 {
-    JNIEnv *env = JniHelper::getEnv();
-    
-    jobject bundle = env->NewObject(BundleClass, Bundle_ctor);
-    
-    for (const auto &val : parameters)
-    {
-        jstring key = env->NewStringUTF(val.first.c_str());
-        jstring value = env->NewStringUTF(val.second.c_str());
-        
-        env->CallVoidMethod(bundle, Bundle_putString, key, value);
-        
-        env->DeleteLocalRef(value);
-        env->DeleteLocalRef(key);
-    }
-    
-    jstring pathStr = env->NewStringUTF(path.c_str());
-    jobject obj = env->NewDirectByteBuffer((void*)(new std::function<void(Value&&, std::string)>(callback)), sizeof(std::function<void(Value&&, std::string)>));
-    
-    jobject manager = env->CallStaticObjectMethod(AppActivity, AppActivity_getFacebookManager);
-    env->CallVoidMethod(manager, FacebookManager_graphRequest, pathStr, bundle, (jlong)method, obj);
-    
-    env->DeleteLocalRef(manager);
-    env->DeleteLocalRef(bundle);
-    env->DeleteLocalRef(pathStr);
-    env->DeleteLocalRef(obj);
+    callback(Value(), "Facebook integration is unavailable in this Android build.");
 }
 
 #elif CC_TARGET_PLATFORM == CC_PLATFORM_WINRT

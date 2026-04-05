@@ -68,6 +68,12 @@ proj.android/libraries/*/local.properties
 
 
 *.apk
+/ndkobj/
+/ndklib/
+/cocos2d/cocos/platform/android/libcocos2dx/build/
+/proj.android-studio/app/assets/
+/proj.android-studio/app/ndkobj/
+/proj.android-studio/app/ndkobj2/
 
 # Generated documentation, it can be regenerated using doxygen #
 ######################

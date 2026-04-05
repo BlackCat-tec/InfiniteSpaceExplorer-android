@@ -1,23 +1,52 @@
-apply plugin: 'com.android.application'
+plugins {
+    id 'com.android.application'
+}
+
+def ndkOutDir = new File(rootProject.projectDir.parentFile, "ndkobj").absolutePath.replace('\\', '/')
+def ndkLibsOutDir = new File(rootProject.projectDir.parentFile, "ndklib").absolutePath.replace('\\', '/')
 
 android {
-    compileSdkVersion 22
-    buildToolsVersion "22.0.1"
+    namespace "joaobapt.spaceexplorer"
+    compileSdk 34
+    ndkVersion "28.2.13676358"
 
     defaultConfig {
-        applicationId "joaobapt.SpaceExplorer"
-        minSdkVersion 10
-        targetSdkVersion 22
+        applicationId "joaobapt.spaceexplorer"
+        minSdk 21
+        targetSdk 34
         versionCode 1
         versionName "1.0"
+
+        ndk {
+            abiFilters "armeabi-v7a"
+        }
+
+        externalNativeBuild {
+            ndkBuild {
+                arguments "NDK_OUT=${ndkOutDir}", "NDK_LIBS_OUT=${ndkLibsOutDir}"
+            }
+        }
     }
 
     sourceSets.main {
-        java.srcDir "src"
+        java {
+            srcDirs = ["src", "../../proj.android/src/joaobapt"]
+            exclude "FacebookManager.java"
+        }
         res.srcDir "res"
-        jniLibs.srcDir "libs"
         manifest.srcFile "AndroidManifest.xml"
         assets.srcDir "assets"
+    }
+
+    externalNativeBuild {
+        ndkBuild {
+            path file("jni/Android.mk")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
     }
 
     signingConfigs {
@@ -35,17 +64,22 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (project.hasProperty("RELEASE_STORE_FILE")) {
                 signingConfig signingConfigs.release
             }
         }
     }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
 }
 
 dependencies {
-    compile fileTree(dir: 'libs', include: ['*.jar'])
-    compile project(':libcocos2dx')
+    implementation project(':libcocos2dx')
 }
 
 task cleanAssets(type: Delete) {

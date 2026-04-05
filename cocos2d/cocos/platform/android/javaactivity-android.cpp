@@ -40,7 +40,12 @@ THE SOFTWARE.
 #include <android/log.h>
 #include <jni.h>
 
+#if __has_include("gpg/android_initialization.h")
 #include "gpg/android_initialization.h"
+#define COCOS_HAS_GPG_ANDROID_INIT 1
+#else
+#define COCOS_HAS_GPG_ANDROID_INIT 0
+#endif
 
 #define  LOG_TAG    "main"
 #define  LOGD(...)  __android_log_print(ANDROID_LOG_DEBUG,LOG_TAG,__VA_ARGS__)
@@ -54,7 +59,9 @@ extern "C"
 
 JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved)
 {
+#if COCOS_HAS_GPG_ANDROID_INIT
 	gpg::AndroidInitialization::JNI_OnLoad(vm);
+#endif
     JniHelper::setJavaVM(vm);
 
     cocos_android_app_init(JniHelper::getEnv());

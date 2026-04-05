@@ -7,13 +7,19 @@ $(call import-add-path,$(LOCAL_PATH)/../../../cocos2d/external)
 $(call import-add-path,$(LOCAL_PATH)/../../../cocos2d/cocos)
 $(call import-add-path,$(LOCAL_PATH)/../../../cocos2d/cocos/audio/include)
 
-LOCAL_MODULE := MyGame_shared
+LOCAL_MODULE := MyGame
 
 LOCAL_MODULE_FILENAME := libMyGame
 
+GAME_SRC_DIR := $(LOCAL_PATH)/../../../Classes
+
 LOCAL_SRC_FILES := hellocpp/main.cpp \
-                   ../../../Classes/AppDelegate.cpp \
-                   ../../../Classes/HelloWorldScene.cpp
+                   ../../../proj.android/jni/Java_joaobapt_CommonAlertListener.cpp \
+                   ../../../proj.android/jni/Java_joaobapt_PictureDownloader.cpp \
+                   ../../../proj.android/jni/Java_joaobapt_MotionProcessor.cpp \
+                   $(subst $(LOCAL_PATH)/,,$(wildcard $(GAME_SRC_DIR)/*.cpp))
+
+LOCAL_SRC_FILES := $(filter-out ../../../Classes/MotionProcessor-Backup.cpp,$(LOCAL_SRC_FILES))
 
 LOCAL_C_INCLUDES := $(LOCAL_PATH)/../../../Classes
 
