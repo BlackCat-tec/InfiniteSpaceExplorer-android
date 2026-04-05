@@ -451,22 +451,20 @@ void MultiPurposeLayer::createLayout2()
     auto buttonsNode = Node::create();
     buttonsNode->setAnchorPoint(Vec2::ZERO);
     buttonsNode->setPosition(size.width + 48, SliderBottomSpacing/2);
-    
+
+    float totalWidth = 0;
+
+#if CC_TARGET_PLATFORM == CC_PLATFORM_IOS
     auto fbButton = FacebookLoginButton::create();
     fbButton->setPosition(fbButton->getContentSize().width/2, 0);
     buttonsNode->addChild(fbButton);
-    
-    auto totalWidth = fbButton->getContentSize().width;
-    
-#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
-	auto gpgLoginButton = GPGLoginButton::create();
-	gpgLoginButton->setPosition(fbButton->getPosition() + Vec2(fbButton->getContentSize().width/2 + 8 + gpgLoginButton->getContentSize().width/2, 0));
-	buttonsNode->addChild(gpgLoginButton);
-    
-    totalWidth += 8 + gpgLoginButton->getContentSize().width;
+    totalWidth = fbButton->getContentSize().width;
+#elif CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+    // The Android port focuses on local gameplay, so omit legacy social login buttons.
 #endif
-    
-    containerNode->addChild(buttonsNode);
+
+    if (buttonsNode->getChildrenCount() > 0)
+        containerNode->addChild(buttonsNode);
     
     auto aboutButton = createHoverButton("ButtonAboutTheCreators");
     

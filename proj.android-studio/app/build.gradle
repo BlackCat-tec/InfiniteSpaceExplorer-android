@@ -2,9 +2,6 @@ plugins {
     id 'com.android.application'
 }
 
-def ndkOutDir = new File(rootProject.projectDir.parentFile, "ndkobj").absolutePath.replace('\\', '/')
-def ndkLibsOutDir = new File(rootProject.projectDir.parentFile, "ndklib").absolutePath.replace('\\', '/')
-
 android {
     namespace "joaobapt.spaceexplorer"
     compileSdk 34
@@ -18,14 +15,9 @@ android {
         versionName "1.0"
 
         ndk {
-            abiFilters "armeabi-v7a"
+            abiFilters "armeabi-v7a", "arm64-v8a"
         }
 
-        externalNativeBuild {
-            ndkBuild {
-                arguments "NDK_OUT=${ndkOutDir}", "NDK_LIBS_OUT=${ndkLibsOutDir}"
-            }
-        }
     }
 
     sourceSets.main {
@@ -41,12 +33,13 @@ android {
     externalNativeBuild {
         ndkBuild {
             path file("jni/Android.mk")
+            buildStagingDirectory file("${rootProject.projectDir.parentFile.absolutePath}/ndk-stage")
         }
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     signingConfigs {
@@ -76,6 +69,10 @@ android {
             useLegacyPackaging true
         }
     }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xlint:-deprecation', '-Xlint:-options']
 }
 
 dependencies {

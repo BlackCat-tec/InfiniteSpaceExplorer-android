@@ -74,6 +74,7 @@ proj.android/libraries/*/local.properties
 /proj.android-studio/app/assets/
 /proj.android-studio/app/ndkobj/
 /proj.android-studio/app/ndkobj2/
+/ndk-stage/
 
 # Generated documentation, it can be regenerated using doxygen #
 ######################
